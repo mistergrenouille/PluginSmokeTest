@@ -11,8 +11,6 @@ jobs:
     steps:
       - name: Checkout plugin
         uses: actions/checkout@v4
-        with:
-          path: plugin-source
 
       - name: Checkout GameHelper v1.5.11
         uses: actions/checkout@v4
@@ -31,8 +29,8 @@ jobs:
         run: |
           $destination = "gamehelper/Plugins/PluginSmokeTest"
           New-Item -ItemType Directory -Force -Path $destination | Out-Null
-          Copy-Item "plugin-source/PluginSmokeTest.cs" $destination
-          Copy-Item "plugin-source/PluginSmokeTest.csproj" $destination
+          Copy-Item "PluginSmokeTest.cs" $destination
+          Copy-Item "PluginSmokeTest.csproj" $destination
 
       - name: Build plugin
         run: dotnet build gamehelper/Plugins/PluginSmokeTest/PluginSmokeTest.csproj --configuration Release

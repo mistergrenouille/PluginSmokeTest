@@ -1,0 +1,54 @@
+name: Build GameHelper2 test plugin
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+        with:
+          path: plugin-source
+
+      - name: Checkout GameHelper v1.5.11
+        uses: actions/checkout@v4
+        with:
+          repository: MordWraith/Gamehelper
+          ref: v1.5.11
+          path: gamehelper
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Copy plugin into source tree
+        shell: pwsh
+        run: |
+          $destination = "gamehelper/Plugins/PluginSmokeTest"
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          Copy-Item "plugin-source/PluginSmokeTest.cs" $destination
+          Copy-Item "plugin-source/PluginSmokeTest.csproj" $destination
+
+      - name: Build plugin
+        run: dotnet build gamehelper/Plugins/PluginSmokeTest/PluginSmokeTest.csproj --configuration Release
+
+      - name: Package DLL
+        shell: pwsh
+        run: |
+          $dll = Get-ChildItem gamehelper -Recurse -Filter PluginSmokeTest.dll |
+            Where-Object { $_.FullName -match "Plugins[\\/]PluginSmokeTest[\\/]PluginSmokeTest\.dll$" } |
+            Select-Object -First 1
+          if (-not $dll) { throw "Plugin DLL not found" }
+          New-Item -ItemType Directory -Force artifact/PluginSmokeTest | Out-Null
+          Copy-Item $dll.FullName artifact/PluginSmokeTest/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PluginSmokeTest
+          path: artifact/PluginSmokeTest/

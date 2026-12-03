@@ -29,7 +29,7 @@ jobs:
         run: |
           $destination = "gamehelper/Plugins/PluginSmokeTest"
           New-Item -ItemType Directory -Force -Path $destination | Out-Null
-          Copy-Item "PluginSmokeTest.cs" $destination
+          Copy-Item "PluginSmokeTestCore.cs" $destination
           Copy-Item "PluginSmokeTest.csproj" $destination
 
       - name: Build plugin
